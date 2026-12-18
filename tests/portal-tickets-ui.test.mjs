@@ -21,3 +21,13 @@ test('only usable owned tickets render QR; foreign selector cannot reveal a tick
   await act(async()=>v.unmount());
  }
 });
+
+test('active ticket offers cancel only, cancelled or expired ticket offers delete only',async()=>{
+ for(const [row,cancel,hide] of [[{...ticket,can_cancel:true,ends_at:'2099-01-01T00:00:00Z'},true,false],[{...ticket,can_cancel:false,state:'revoked',registration_state:'cancelled'},false,true],[{...ticket,can_cancel:false,ends_at:'2020-01-01T00:00:00Z'},false,true]]){
+  let v;const C=component([row]);await act(async()=>{v=create(React.createElement(C));});
+  const names=v.root.findAllByType('button').map(b=>b.children.join(''));
+  assert.equal(names.includes('Bileti iptal et'),cancel);
+  assert.equal(names.includes('Bileti sil'),hide);
+  await act(async()=>v.unmount());
+ }
+});

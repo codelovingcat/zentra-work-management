@@ -614,3 +614,5 @@ export const getCurrentMember = async (): Promise<FullMember | null> => {
   if (error) throwError(error);
   return data;
 };
+
+export async function linkMemberAccount(memberId:string):Promise<string>{const {data,error}=await supabase.rpc('link_member_account',{p_member_id:memberId});if(error)throwError(error);return String(data??'conflict');}

@@ -6,7 +6,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { FullMember, MemberFormData } from '../../types/member';
-import { createMember, updateMember } from '../../lib/supabaseMembers';
+import { createMember, updateMember, linkMemberAccount } from '../../lib/supabaseMembers';
 import { MemberFormFields } from './MemberFormFields';
 
 interface MemberModalProps {
@@ -14,6 +14,7 @@ interface MemberModalProps {
   onClose: () => void;
   member?: FullMember | null;
   onSuccess: () => void;
+  canAssignRole?: boolean;
 }
 
 const initialFormData: MemberFormData = {
@@ -35,12 +36,14 @@ export const MemberModal: React.FC<MemberModalProps> = ({
   onClose,
   member,
   onSuccess,
+  canAssignRole = false,
 }) => {
   const [formData, setFormData] = useState<MemberFormData>(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionInFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [linkMessage,setLinkMessage]=useState('');
   const isEditing = !!member;
   const isTaskLimitReached = member
     ? member.active_tasks >= member.total_tasks
@@ -65,6 +68,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
       setFormData(initialFormData);
     }
     setError(null);
+    setLinkMessage('');
   }, [member, isOpen]);
 
   const handleChange = (
@@ -111,6 +115,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
     }
   };
 
+  async function linkAccount(){if(!member||submissionInFlight.current)return;submissionInFlight.current=true;setIsSubmitting(true);setLinkMessage('');try{const status=await linkMemberAccount(member.id);setLinkMessage(status==='linked'||status==='already_linked'?'Doğrulanmış hesap bağlandı. Üye yeniden giriş yapabilir.':status==='pending'?'Henüz eşleşen doğrulanmış hesap yok. Hesap doğrulandıktan sonra tekrar deneyin.':'Hesap eşleşmesi çakışıyor; hiçbir bağlantı değiştirilmedi.');}catch{setLinkMessage('Hesap bağlanamadı. Yetkinizi ve bağlantıyı kontrol edin.')}finally{submissionInFlight.current=false;setIsSubmitting(false)}}
   if (!isOpen) return null;
 
   return (
@@ -177,7 +182,8 @@ export const MemberModal: React.FC<MemberModalProps> = ({
 
           )}
 
-          <MemberFormFields formData={formData} onChange={handleChange} isEditing={isEditing} />
+          <MemberFormFields formData={formData} onChange={handleChange} isEditing={isEditing} canAssignRole={canAssignRole} />
+          {member&&(canAssignRole||member.system_role==='User')&&<div className="mx-8 my-4 space-y-2"><button type="button" disabled={isSubmitting} onClick={()=>void linkAccount()} className="rounded-lg border border-white/10 px-3 py-2 text-xs">Doğrulanmış hesabı bağla</button>{linkMessage&&<p role="status" className="text-xs">{linkMessage}</p>}</div>}
 
         {/* Footer Actions */}
         <div className="flex items-center justify-center sm:justify-end gap-3 px-6 pb-6 pt-2">

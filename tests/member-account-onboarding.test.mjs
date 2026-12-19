@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';
+test('only admin-approved unique verified accounts link; no anonymous or lower-role elevation',async t=>{const db=new PGlite();t.after(()=>db.close());
+await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE SCHEMA private;CREATE SCHEMA auth;CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz);
+CREATE TABLE public.members(id uuid PRIMARY KEY,email text,system_role text,is_active boolean DEFAULT true);
+CREATE TABLE private.member_identities(auth_user_id uuid UNIQUE,member_id uuid UNIQUE);
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+CREATE FUNCTION private.session_member_role() RETURNS text LANGUAGE sql STABLE AS $$ SELECT m.system_role FROM public.members m JOIN private.member_identities i ON i.member_id=m.id WHERE i.auth_user_id=auth.uid() AND m.is_active $$;
+CREATE FUNCTION public.current_member_role() RETURNS text LANGUAGE sql STABLE AS $$ SELECT private.session_member_role() $$;
+INSERT INTO auth.users VALUES('10000000-0000-4000-8000-000000000001','admin@example.invalid',now()),('10000000-0000-4000-8000-000000000002','new@example.invalid',now()),('10000000-0000-4000-8000-000000000003','pending@example.invalid',NULL);
+INSERT INTO public.members VALUES('20000000-0000-4000-8000-000000000001','admin@example.invalid','Super Admin',true);
+INSERT INTO private.member_identities VALUES('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001');`);
+await db.exec(readFileSync(new URL('../supabase/migrations/20261220010000_member_account_onboarding.sql',import.meta.url),'utf8'));await db.exec("SET request.jwt.claim.sub='10000000-0000-4000-8000-000000000001';CREATE TRIGGER role_guard BEFORE INSERT OR UPDATE ON members FOR EACH ROW EXECUTE FUNCTION public.guard_member_role_change();INSERT INTO public.members VALUES('20000000-0000-4000-8000-000000000002','new@example.invalid','User',true),('20000000-0000-4000-8000-000000000003','pending@example.invalid','User',true)");
+assert.equal(Number((await db.query('SELECT count(*) n FROM private.member_identities')).rows[0].n),2);
+const link=async(id)=>(await db.query('SELECT public.link_member_account($1) status',[id])).rows[0].status;
+assert.equal(await link('20000000-0000-4000-8000-000000000002'),'already_linked');assert.equal(await link('20000000-0000-4000-8000-000000000003'),'pending');
+await db.exec("SET request.jwt.claim.sub='10000000-0000-4000-8000-000000000002'");await assert.rejects(link('20000000-0000-4000-8000-000000000003'),e=>e.code==='42501');
+await db.exec("SET request.jwt.claim.sub='10000000-0000-4000-8000-000000000001';UPDATE auth.users SET email_confirmed_at=now() WHERE email='pending@example.invalid'");assert.equal(await link('20000000-0000-4000-8000-000000000003'),'linked');});

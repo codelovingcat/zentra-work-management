@@ -314,6 +314,7 @@ export const MembersPage: React.FC = () => {
 
       {/* Create / Edit Modal */}
       <MemberModal
+        canAssignRole={profile?.system_role==='Super Admin'}
         isOpen={canViewScores&&isFormOpen&&(!editingMember||canManageMember(editingMember))}
         onClose={() => setIsFormOpen(false)}
         member={editingMember}

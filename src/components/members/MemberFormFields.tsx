@@ -31,6 +31,7 @@ const months = [
 interface MemberFormFieldsProps {
   formData: MemberFormData;
   isEditing?: boolean;
+  canAssignRole?: boolean;
   onChange: (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -42,6 +43,7 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
   formData,
   onChange,
   isEditing = false,
+  canAssignRole = false,
 }) => {
   const fieldId = React.useId();
   const avatarPreview = isEditing ? formData.avatar?.trim() || '' : '';
@@ -157,8 +159,10 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
               value={formData.comm_title}
               onChange={onChange}
               className={inputBase}
+              list={fieldId + "-community-titles"}
               placeholder="Core Team Member"
             />
+            <datalist id={fieldId + "-community-titles"}>{["Associate Member","Community Member","Pioneer Member","Core Team Member","Team Lead","Community Director"].map(title=><option key={title} value={title}/>)}</datalist>
           </div>
         </div>
       </div>
@@ -209,6 +213,14 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
 
       </div>
 
+      <label className="block text-xs font-medium text-silver-400">Sistem yetkisi
+        <select name="system_role" value={formData.system_role??'User'} onChange={onChange} disabled={!canAssignRole} className="mt-1 w-full rounded-lg border border-white/10 bg-coal-800 px-3 py-2 text-sm text-silver-100">
+          <option value="User">Üye — okuma / kişisel çalışma alanı</option>
+          <option value="Admin">Admin — operasyonel yönetim</option>
+          <option value="Super Admin">Süper Admin — sistem yönetimi</option>
+        </select>
+        <span className="mt-1 block">Topluluk unvanı sistem yetkisi vermez. Yetkiyi yalnız Süper Admin değiştirebilir.</span>
+      </label>
       {/* Biyografi */}
       <div>
         <label htmlFor={fieldId + "-bio"} className={labelBase}>Biyografi</label>

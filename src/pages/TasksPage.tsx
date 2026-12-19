@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LayoutList, Kanban, Plus, Trash } from 'lucide-react';
+import { CommunityTasksReadOnly } from '../components/tasks/CommunityTasksReadOnly';
 import { BacklogView } from '../components/tasks/BacklogView';
 import { TaskTable } from '../components/tasks/TaskTable';
 import { TaskFormModal } from '../components/tasks/TaskFormModal';
@@ -16,6 +17,7 @@ import { restoreArchivedTaskToDone } from '../lib/supabaseTasksRestore';
 export const TasksPage: React.FC = () => {
   const { profile, isLoading } = useUserProfile();
   if (isLoading) return <p className="p-8" role="status">Yükleniyor…</p>;
+  if (profile?.system_role==='User') return <CommunityTasksReadOnly key={profile.id}/>;
   if (!profile || !['Admin', 'Super Admin'].includes(profile.system_role)) {
     return <section className="p-8 text-[var(--text-primary)]">
       <h1 className="text-2xl font-bold">Görevlerim</h1>

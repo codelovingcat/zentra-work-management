@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { client } from './client';
 import { portalLoginDestination, safePortalReturn } from '../../../src/lib/portalLinks';
-export function SignIn({ registration = false, ticketsOnly = false }: { registration?: boolean; ticketsOnly?: boolean }) {
+export function SignIn({ registration = false, ticketsOnly = false, taskMail = false }: { registration?: boolean; ticketsOnly?: boolean; taskMail?: boolean }) {
   const eventEntry=registration||ticketsOnly;
   const [method, setMethod] = useState<'link' | 'password'>(eventEntry?'link':'password');
   const [notice, setNotice] = useState('');
@@ -41,7 +41,7 @@ export function SignIn({ registration = false, ticketsOnly = false }: { registra
     finally { busy.current=false; setPending(false); }
   }
 
-  if(entry.canonical)return <main className="portal-login"><p className="eyebrow">Turkish Tech Community</p><h1>{eventEntry?'TTC etkinlik portalına devam edin':'Yeni görev paneline devam edin'}</h1><p>Yeni TTC portal adresinden mevcut hesabınızla giriş yapın. Görev veya bilet seçiminiz korunacaktır.</p><a className="primary" href={entry.canonical}>{eventEntry?'Etkinlik portalını aç':'Yeni üye portalını aç'}</a></main>;
+  if(entry.canonical&&!taskMail)return <main className="portal-login"><p className="eyebrow">Turkish Tech Community</p><h1>{eventEntry?'TTC etkinlik portalına devam edin':'Yeni görev paneline devam edin'}</h1><p>Yeni TTC portal adresinden mevcut hesabınızla giriş yapın. Görev veya bilet seçiminiz korunacaktır.</p><a className="primary" href={entry.canonical}>{eventEntry?'Etkinlik portalını aç':'Yeni üye portalını aç'}</a></main>;
   return <main className="portal-login">
     <p className="eyebrow">Turkish Tech Community</p><h1>{registration?'Etkinlik kaydı':ticketsOnly?'Etkinlik biletlerim':"Turkish Tech Community Task Management"}</h1>
     <p className="muted">{registration?'Katılmak için e-posta adresinizi doğrulayın.':ticketsOnly?'Kişisel biletlerinizi açmak için giriş yapın.':'Görevlerinizi ve topluluk bilgilerinizi tek bir yerde takip edin.'}</p>

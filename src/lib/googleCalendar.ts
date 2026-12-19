@@ -8,6 +8,8 @@ export function taskCalendarUrl(title:string,deadline?:string|null){
  if(!deadline)return null;const day=dateOnly(deadline);if(day){const next=new Date(day.getTime()+86400000);return build('Görev: '+title,day.toISOString().slice(0,10).replace(/-/g,'')+'/'+next.toISOString().slice(0,10).replace(/-/g,''))}
  const end=instant(deadline);if(!end)return null;return build('Görev: '+title,compact(new Date(end.getTime()-15*60000))+'/'+compact(end));
 }
+/** TTC start_date is preparation; the public date is end_date. Do not invent a duration. */
+export function eventDayCalendarUrl(title:string,date?:string|null,location?:string|null){const event=instant(date);if(!event)return null;const parts=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(event);const part=(type:string)=>parts.find(p=>p.type===type)?.value??'';const day=dateOnly(part('year')+'-'+part('month')+'-'+part('day'));if(!day)return null;const next=new Date(day.getTime()+86400000);const href=build(title,day.toISOString().slice(0,10).replace(/-/g,'')+'/'+next.toISOString().slice(0,10).replace(/-/g,''),location);if(!href)return null;const url=new URL(href);url.searchParams.set('details','Etkinlik saati: '+event.toLocaleTimeString('tr-TR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})+' (İstanbul). Etkinlik süresi belirtilmedi.');return url.toString()}
 export function eventCalendarUrl(title:string,start?:string|null,end?:string|null,location?:string|null){const a=instant(start),b=instant(end);if(!a||!b||b<=a)return null;return build(title,compact(a)+'/'+compact(b),location)}
 
 // Google Calendar's template URL does not guarantee a reminder. Offer a portable calendar file with explicit alarms.

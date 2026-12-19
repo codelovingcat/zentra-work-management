@@ -14,7 +14,7 @@ export function partnershipWriteFields(draft:Draft,category:Category){
   first_contact:draft.first_contact || null,
   priority:draft.priority,
   status:draft.status,
-  responsible_id:draft.responsible_id,
+  responsible_id:draft.responsible_id.trim()||null,
  };
 }
 export function partnershipIdentity(row:Pick<Draft,'university'|'expertise'|'scope'>&{category:Category}){

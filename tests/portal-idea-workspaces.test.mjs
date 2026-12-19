@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {portalDb,asUser,migrate,ids} from './helpers/portal-db.mjs';
 import {ideaCounts,ideaPayload,blankIdea,referenceLink,productGuide} from '../src/lib/ideas.ts';
 test('all idea units share counts, validation and safe references',()=>{
- assert.deepEqual(ideaCounts([{status:'new'},{status:'approved'},{status:'waiting'},{status:'review'}]),{total:4,new:1,approved:1,waiting:1});
+ assert.deepEqual(ideaCounts([{status:'new'},{status:'approved'},{status:'waiting'},{status:'review'},{status:'completed'}]),{total:5,new:1,approved:1,completed:1,waiting:1});
  assert.throws(()=>ideaPayload('product',blankIdea,false));
  const d={...blankIdea,category:'Yeni özellik',subject:'FIRST',idea:'Idea',benefit:'Benefit',status:'approved'};
  assert.equal(Object.hasOwn(ideaPayload('product',d,false),'status'),false);

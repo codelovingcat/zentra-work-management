@@ -29,7 +29,7 @@ export function SharedTask(){
   }).catch(()=>{if(active){request.current=null;setState('error')}});
   return()=>{active=false};
  },[loading,user?.id,attempt]);
- if(state==='invalid')return <main className="portal-main"><section className="card"><h1>Görev artık aktif değil</h1><p>Görev tamamlanmış, silinmiş veya değiştirilmiş olabilir. Bağlantı kullanılmış, süresi dolmuş ya da hesabınıza ait olmayabilir.</p><a className="primary" href="/">Görevlerime git</a></section></main>;
+ if(state==='invalid')return <main className="portal-main"><section className="card"><img src="/branding/ttc-logo.png" alt="TTC" width={84} height={44}/><p className="eyebrow">GÖREV DURUMU</p><h1>Görev artık aktif değil</h1><p>Bu görev tamamlanmış, silinmiş veya değiştirilmiş olabilir. Bağlantının süresi dolmuş ya da hesabınıza ait olmayabilir.</p><a className="primary" href="/">Yine de paneli görüntüle</a></section></main>;
  if(loading)return <main className="portal-login" role="status">Oturum kontrol ediliyor…</main>;
  if(!user)return <>{sessionError&&<p role="alert">Oturum doğrulanamadı.</p>}<SignIn taskMail/></>;
  if(state==='error')return <main className="portal-main"><section className="card"><h1>Görev açılamadı</h1><p role="alert">Bağlantı doğrulanamadı. Tekrar deneyin.</p><button type="button" className="primary" onClick={()=>setAttempt(n=>n+1)}>Tekrar dene</button></section></main>;

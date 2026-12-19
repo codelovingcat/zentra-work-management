@@ -22,3 +22,5 @@ test('only closing the draft skips confirmation, keeping the save guard and dele
  assert.match(discard,/if\(lock.current\)return;clearPartnershipDraft\(ownerId\)/);
  assert.match(s,/window\.confirm\('Bu çalışma silinsin mi\?'\)/);
 });
+
+test('empty responsible is serialized as null and form does not require it',()=>{for(const category of ['university','community','person']){assert.equal(partnershipWriteFields({...draft,responsible_id:''},category).responsible_id,null);assert.equal(partnershipWriteFields({...draft,responsible_id:'member'},category).responsible_id,'member');}const s=readFileSync(new URL('../src/pages/PartnershipsPage.tsx',import.meta.url),'utf8');assert.match(s,/Sorumlu kişi \(isteğe bağlı\)<select className/);assert.doesNotMatch(s,/!draft\.responsible_id/);assert.match(s,/Atanmadı/);});

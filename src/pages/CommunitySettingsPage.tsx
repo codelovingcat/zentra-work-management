@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import { Save } from 'lucide-react'
-import { TTC_LOGO } from '../lib/branding'
 import { SortableMenuSettings } from '../components/layout/SortableMenuSettings'
 
 import {
@@ -118,7 +117,7 @@ function SettingsWorkspace(){
               onChange={(e) => setLogoUrl(e.target.value)}
               placeholder="https://..."
             />
-            <div className="mt-2 flex items-center gap-3"><img src={logoUrl.startsWith('https://')||logoUrl===TTC_LOGO?logoUrl:TTC_LOGO} alt="Logo önizleme" className="h-10 w-20 object-contain" referrerPolicy="no-referrer"/><button type="button" className="text-xs text-ice-400 underline" onClick={()=>setLogoUrl(TTC_LOGO)}>Varsayılan TTC logosu</button></div>
+
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">App Name</label>

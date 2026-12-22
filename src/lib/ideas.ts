@@ -92,6 +92,7 @@ export function ideaCounts(rows: readonly { status: string }[]) {
     total: rows.length,
     new: rows.filter((x) => x.status === 'new').length,
     approved: rows.filter((x) => x.status === 'approved').length,
+    completed: rows.filter((x) => x.status === 'completed').length,
     waiting: rows.filter((x) => x.status === 'waiting').length,
   };
 }

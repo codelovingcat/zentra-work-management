@@ -471,7 +471,7 @@ function Workspace({
             [
               ['Toplam', counts.total],
               ['Yeni', counts.new],
-              ['Onaylandı', counts.approved],
+              ['Tamamlandı', counts.completed],
               ['Beklemede', counts.waiting],
             ] as const
           ).map(([label, n]) => (

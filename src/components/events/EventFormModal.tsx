@@ -1,3 +1,4 @@
+import {publishedVenue,venueName} from '../../lib/eventLocation';
 import React, { useState, useEffect, useRef } from 'react';
 import { deadlineToInput, deadlineForSave } from '../../lib/taskDeadline';
 import { X, Save, Calendar, AlertCircle, Loader2, CheckCircle2, CalendarClock } from 'lucide-react';
@@ -89,7 +90,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
           end_date: deadlineToInput(current.end_date),
           drive_link: current.drive_link ?? '',
           location: current.location ?? '',
-          public_description:current.public_description??'',public_location:current.public_location??'',
+          public_description:current.public_description??'',public_location:venueName(current.public_location),
           registration_capacity: current.registration_capacity??null,
           registration_open: current.registration_open??false
         });
@@ -179,6 +180,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
       const start=deadlineForSave(formData.start_date,event?.start_date),end=deadlineForSave(formData.end_date,event?.end_date);
       if(!start||!end||Date.parse(end)<=Date.parse(start))throw new Error('Geçerli başlangıç ve bitiş tarihi girin.');
       const eventData = { ...EVENT_DEFAULTS, ...formData, start_date:start,end_date:end };
+      if(publicFieldsAvailable){eventData.public_location=publishedVenue(formData.public_location,formData.location);if(eventData.public_location.length>500)throw new Error('Herkese açık konum adı ve harita bağlantısı toplamda en fazla 500 karakter olabilir.');}
       if(!registrationAvailable){delete eventData.registration_capacity;delete eventData.registration_open;}
       if(!publicFieldsAvailable){delete eventData.public_description;delete eventData.public_location;}  
       
@@ -308,7 +310,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-silver-400 uppercase tracking-wider mb-2">Başlangıç tarihi / saat</label>
+              <label className="block text-xs font-semibold text-silver-400 uppercase tracking-wider mb-2">Hazırlık başlangıcı / saat</label>
               <div className="relative">
                 <CalendarClock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-silver-500" />
                 <input
@@ -320,7 +322,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-silver-400 uppercase tracking-wider mb-2">Bitiş tarihi / saat</label>
+              <label className="block text-xs font-semibold text-silver-400 uppercase tracking-wider mb-2">Etkinlik tarihi / saat</label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-silver-500" />
                 <input
@@ -345,18 +347,18 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-silver-300 mb-2">Konum</label>
+              <label className="block text-sm font-semibold text-silver-300 mb-2">Konum / harita bağlantısı</label>
               <input
                 type="text"
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
                 className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 text-silver-100 placeholder-silver-600 focus:ring-2 focus:ring-ice-500/30 focus:border-ice-500/50 transition-all"
-                placeholder="İstanbul Tech Hub, Online - Zoom vb."
+                placeholder="https://maps.app.goo.gl/... veya dahili konum"
               />
             </div>
           </div>
 
-          {publicFieldsAvailable&&<fieldset className="space-y-3 rounded-xl border border-white/10 p-4"><legend className="px-2 text-sm font-semibold text-silver-300">Herkese açık etkinlik bilgileri</legend><p className="text-xs text-silver-500">Bu alanlar kayıt formunda ve biletlerde gösterilir. Dahili açıklama, Drive ve özel toplantı bilgileri yayınlanmaz.</p><label className="block text-sm text-silver-300">Kamuya açık açıklama<textarea maxLength={2000} value={formData.public_description??''} onChange={e=>setFormData({...formData,public_description:e.target.value})} className="mt-1 block w-full rounded-xl border border-white/20 bg-white/5 p-3"/></label><label className="block text-sm text-silver-300">Kamuya açık konum<input maxLength={500} value={formData.public_location??''} onChange={e=>setFormData({...formData,public_location:e.target.value})} className="mt-1 block w-full rounded-xl border border-white/20 bg-white/5 p-3"/></label></fieldset>}
+          {publicFieldsAvailable&&<fieldset className="space-y-3 rounded-xl border border-white/10 p-4"><legend className="px-2 text-sm font-semibold text-silver-300">Herkese açık etkinlik bilgileri</legend><p className="text-xs text-silver-500">Bu alanlar kayıt formunda ve biletlerde gösterilir. Herkese açık konum adı ile geçerli Google Maps bağlantısı birlikte yayımlanır. Dahili açıklama, Drive ve özel toplantı bilgileri yayınlanmaz.</p><label className="block text-sm text-silver-300">Kamuya açık açıklama<textarea maxLength={2000} value={formData.public_description??''} onChange={e=>setFormData({...formData,public_description:e.target.value})} className="mt-1 block w-full rounded-xl border border-white/20 bg-white/5 p-3"/></label><label className="block text-sm text-silver-300">Herkese açık konum adı<input placeholder="Örn. Yaşar Acar Fen Lisesi" maxLength={500} value={formData.public_location??''} onChange={e=>setFormData({...formData,public_location:e.target.value})} className="mt-1 block w-full rounded-xl border border-white/20 bg-white/5 p-3"/></label></fieldset>}
           <fieldset disabled={!registrationAvailable||submitLoading} className="space-y-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-4 disabled:opacity-60">
             <legend className="px-2 text-sm font-semibold text-[var(--text-primary)]">Bilet ve kayıt ayarları</legend>
             <div className="grid gap-4 sm:grid-cols-2">

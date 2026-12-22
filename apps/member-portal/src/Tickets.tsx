@@ -1,3 +1,6 @@
+import {PublicEventLocation} from './PublicEventLocation';
+import {publicEventDate} from './publicEventPresentation';
+import './public-event.css';
 import {GoogleCalendarLink} from '../../../src/components/calendar/GoogleCalendarLink';
 import './calendar-action.css';
 import './ticket-cards.css';
@@ -43,13 +46,13 @@ export function Tickets() {
     const upcoming=Number.isFinite(end)&&end>Date.now();
     const available=upcoming&&['open','closed'].includes(t.event_state)&&t.registration_state==='confirmed'&&t.state!=='revoked';
     const code=ticketCode(t.reference);
-    return <article key={t.id} className="ticket-card"><div className="ticket-card-information"><h3>{t.title}</h3><p className="small muted">{t.internal?'Topluluk üyesi bileti':'Dış katılımcı bileti'}</p>{t.summary&&<p className="task-description">{t.summary}</p>}{t.location&&<p className="ticket-card-location">{t.location}</p>}<p>{t.starts_at?new Date(t.starts_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}):'Tarih belirtilmemiş'} · İstanbul</p>{t.ends_at&&<p className="small muted">Son gün: {new Date(t.ends_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})} · İstanbul</p>}
+    return <article key={t.id} className="ticket-card"><div className="ticket-card-information"><h3>{t.title}</h3><p className="small muted">{t.internal?'Topluluk üyesi bileti':'Dış katılımcı bileti'}</p>{t.summary&&<p className="task-description">{t.summary}</p>}<PublicEventLocation location={t.location}/><p className="small muted">Etkinlik tarihi: {t.ends_at?publicEventDate(t.ends_at):"Tarih belirtilmemiş"} · İstanbul</p>
      <p role="status">{t.state==='revoked'||t.registration_state!=='confirmed'?'Bilet iptal edildi':ended?'Etkinlik sona erdi':t.state==='checked_in'?'Giriş kaydedildi':!available?'Bilet kullanıma kapalı':'Biletiniz hazır'}</p>
      <p className="small ticket-reference">Bilet referansı: {t.reference}</p>
      {t.checked_in_at&&<p className="small">Giriş: {new Date(t.checked_in_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}</p>}</div>
      <div className="ticket-card-code">{available&&t.state==='valid'&&code&&<><TicketQr value={code} label={t.title+' giriş bileti'}/><p className="small muted">Bu QR kapı girişinde kullanılır. Giriş bağlantısı değildir.</p></>}</div>
      <div className="note-actions ticket-card-actions">{available&&t.state==='valid'&&<button type="button" disabled={cancelPending!==null||!t.can_cancel} title={!t.can_cancel?'Bilet iptal işlemi henüz kullanıma açık değil':undefined} onClick={()=>void changeTicket(t,'cancel')}>Bileti iptal et</button>}{(!available||t.state==='revoked'||t.registration_state==='cancelled')&&<button type="button" disabled={cancelPending!==null} onClick={()=>void changeTicket(t,'hide')}>{cancelPending===t.id?'İşleniyor…':'Bileti sil'}</button>}</div>
-     {available&&<div className="note-actions ticket-calendar-actions"><GoogleCalendarLink kind="event" title={t.title} start={t.starts_at} end={t.ends_at} location={t.location}/></div>}
+     {available&&<div className="note-actions ticket-calendar-actions"><GoogleCalendarLink kind="event-day" title={t.title} date={t.ends_at} location={t.location}/></div>}
     </article>;
    })}</div>{selected&&<button type="button" onClick={showAll}>Tüm biletlerim</button>}
   </>}

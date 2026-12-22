@@ -25,6 +25,7 @@ function modules(search = '', client = {}) {
       if(key==='./ContributorWorkspace')return {ContributorWorkspace:()=>null};
       if(key.endsWith('.css'))return {};
       if(key==='./Notes') return {Notes:()=>null};
+      if(key==='./PersonalHistory') return {PersonalHistory:()=>null};
       return load(key.replace('./',''));
     }}); return exports;
   }

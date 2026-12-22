@@ -1,3 +1,5 @@
+import {EventVenue} from '../components/events/EventVenue';
+import {publishedVenue} from '../lib/eventLocation';
 import {GoogleCalendarLink} from '../components/calendar/GoogleCalendarLink';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Plus, Calendar, LayoutList, Trash2, X } from 'lucide-react';
@@ -266,7 +268,7 @@ export const EventsPage: React.FC = () => {
         {viewedEvent && (
           <div className="relative w-full max-w-2xl mx-auto bg-coal-900/95 border border-white/10 rounded-3xl p-8 shadow-3xl max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">{viewedEvent.title}</h2><GoogleCalendarLink kind="event" title={viewedEvent.title} start={viewedEvent.start_date} end={viewedEvent.end_date} location={viewedEvent.public_location} className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-ice-500/10"/>
+              <h2 className="text-2xl font-bold text-white">{viewedEvent.title}</h2><GoogleCalendarLink kind="event-day" title={viewedEvent.title} date={viewedEvent.end_date} location={viewedEvent.public_location} className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-ice-500/10"/>
               <button onClick={() => {++detailRequest.current;setIsDetailsOpen(false);}} className="p-2 rounded-xl text-silver-400 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
@@ -283,22 +285,16 @@ export const EventsPage: React.FC = () => {
                   </div>*/}
                 </div>
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-silver-500">Tarih</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-silver-500">Etkinlik tarihi</span>
                   <div className="text-sm font-medium mt-1">
-                    {new Date(viewedEvent.start_date).toLocaleDateString('tr-TR', { 
-                      day: 'numeric', month: 'short', year: 'numeric', 
-                      hour: '2-digit', minute: '2-digit' 
-                    })} - {new Date(viewedEvent.end_date).toLocaleDateString('tr-TR', { 
-                      day: 'numeric', month: 'short', year: 'numeric', 
-                      hour: '2-digit', minute: '2-digit' 
-                    })}
+                    {new Date(viewedEvent.end_date).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}
                   </div>
                 </div>
               </div>
-              {viewedEvent.location && (
+              {viewedEvent.public_location && (
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 text-silver-500">📍</span>
-                  <span>{viewedEvent.location}</span>
+                  <EventVenue value={publishedVenue(viewedEvent.public_location,viewedEvent.location)}/>
                 </div>
               )}
               {viewedEvent.drive_link && (

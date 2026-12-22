@@ -1,3 +1,5 @@
+import {EventVenue} from './EventVenue';
+import {publishedVenue} from '../../lib/eventLocation';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Users, Mic, Search, Edit3, Eye, Trash2, Loader2, AlertCircle } from 'lucide-react';
 
@@ -14,12 +16,8 @@ interface EventTableProps {
   loading?: boolean;
 }
 
-const isEventUpcoming = (event: FullEvent) => new Date(event.start_date) > new Date();
-const formatDateRange = (start: string, end: string) => {
-  const s = new Date(start).toLocaleDateString('tr-TR', { timeZone:'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const e = new Date(end).toLocaleDateString('tr-TR', { timeZone:'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  return `${s} - ${e}`;
-};
+const isEventUpcoming = (event: FullEvent) => new Date(event.end_date) > new Date();
+const formatEventDate = (date:string) => new Date(date).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
 
 const getTypeColor = (type: EventType) => {
   const colors: Record<EventType, string> = {
@@ -111,7 +109,7 @@ export const EventTable: React.FC<EventTableProps> = ({
               <tr>
                 <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-silver-400">Etkinlik</th>
                 <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-silver-400">Tür</th>
-                <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-silver-400">Tarih</th>
+                <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-silver-400">Etkinlik tarihi</th>
                 <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-silver-400">Konum</th>
                 <th className="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider text-silver-400">Görevliler</th>
                 <th className="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider text-silver-400">Konuşmacılar</th>
@@ -145,11 +143,11 @@ export const EventTable: React.FC<EventTableProps> = ({
                   </td>
                   <td className="px-6 py-4">
                     <div className={`text-xs font-medium px-2 py-1 rounded-full ${isEventUpcoming(event) ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-gray-500/20 text-gray-400'}`}>
-                      {formatDateRange(event.start_date, event.end_date)}
+                      {formatEventDate(event.end_date)}
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="text-xs text-silver-400">{event.location}</span>
+                    <span className="text-xs text-silver-400"><EventVenue value={publishedVenue(event.public_location,event.location)}/></span>
                   </td>
                   <td className="px-6 py-4 text-center">
                     <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-gradient-to-r from-blue-500/20 to-indigo-500/20 text-blue-400 text-xs font-bold border border-blue-500/30">

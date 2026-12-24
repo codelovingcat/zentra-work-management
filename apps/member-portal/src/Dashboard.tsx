@@ -11,7 +11,7 @@ import './deadline-alerts.css';
 import './workspace-layout.css';
 const contributorRpc:ContributorRpc=(name,args)=>client.rpc(name,args);
 
-export function Dashboard({ data, onRefresh, navigation, section='tasks', sectionContent }: { data: PortalProfile; onRefresh: () => void; navigation?:ReactNode; section?:'tasks'|'tickets'|'notes'; sectionContent?:ReactNode }) {
+export function Dashboard({ data, onRefresh, navigation, section='tasks', sectionContent, historyContent }: { data: PortalProfile; onRefresh: () => void; navigation?:ReactNode; section?:'tasks'|'tickets'|'notes'; sectionContent?:ReactNode; historyContent?:ReactNode }) {
   const [now, setNow] = useState(Date.now);
   const [motion, setMotion] = useState(() => {try{return localStorage.getItem('ttc.portal.warningMotion')!=='off'}catch{return true}});
   useEffect(()=>{try{localStorage.setItem('ttc.portal.warningMotion',motion?'on':'off')}catch{/* preference storage unavailable */}},[motion]);
@@ -68,7 +68,7 @@ export function Dashboard({ data, onRefresh, navigation, section='tasks', sectio
         <label className="motion-control"><input type="checkbox" checked={motion} onChange={event => setMotion(event.target.checked)} />Uyarı animasyonlarını göster</label>
       </section>
     </div>
-</aside></div>
+{historyContent}</aside></div>
     {section==='tasks'&&selectedId && <dialog ref={detailRef} className="card detail-card task-detail-dialog" aria-label="Görev detayı" onCancel={event=>{event.preventDefault();closeDetail()}}>
       <div style={{display:"flex",justifyContent:"flex-end"}}><button type="button" aria-label="Görev detayını kapat" onClick={()=>closeDetail()}>×</button></div>
       {selectedTask ? <><h2>{selectedTask.title}</h2><TaskBadge task={selectedTask} now={now} /><p className="small muted">Puan: {selectedTask.points??0} · Tür: {selectedTask.task_kind?{general:'Genel',bug:'Bug',enhancement:'Geliştirme',research:'Araştırma'}[selectedTask.task_kind]:'—'} · Atanan: {data.member.name}</p><p className="task-description">{selectedTask.description || 'Bu görev için açıklama eklenmemiş.'}</p><p className="small muted">Son tarih: {formatTaskDate(selectedTask.deadline)} · İstanbul</p>{resource && <p><a className="task-link" href={resource} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Görev çalışma bağlantısını aç ↗</a></p>}<TaskComments taskId={selectedTask.id} rpc={contributorRpc} onSaved={()=>{}} readOnly={isComplete(selectedTask)}/><TaskDelivery key={selectedTask.id+":"+selectedTask.status} task={selectedTask} onRefresh={onRefresh} onCompleted={completeTask} /></>

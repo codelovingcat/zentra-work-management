@@ -1,0 +1,2 @@
+export type PersonalEvent={id:string;name:string;event_date?:string|null;assigned?:boolean;checked_in?:boolean};
+export function personalEventLabel(event:PersonalEvent){const date=event.event_date&&Number.isFinite(Date.parse(event.event_date))?new Date(event.event_date).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}):'';return [event.name,date,event.checked_in?'Katıldı':event.assigned?'Görevlendirildi':event.assigned===false?'Kayıtlı':''].filter(Boolean).join(' · ')}

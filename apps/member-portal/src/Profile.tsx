@@ -1,3 +1,4 @@
+import {PersonalHistory} from './PersonalHistory';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { client } from './client';
 import { Dashboard } from './Dashboard';
@@ -39,5 +40,5 @@ export function Profile({onMemberName,section='tasks',navigation,ticketContent}:
     <h1>Bilgileriniz yüklenemedi</h1><p>Tekrar deneyin. Sorun sürerse topluluk yöneticinize bildirin.</p>
     <button onClick={() => setRetry((count) => count + 1)}>Tekrar dene</button>
   </section></>;
-  return <>{refreshError&&<p role="alert">Bilgiler yenilenemedi. <button type="button" onClick={()=>setRetry(n=>n+1)}>Tekrar dene</button></p>}{refreshing&&<p role="status" className="small muted">Bilgiler güncelleniyor…</p>}<Dashboard data={data} navigation={navigation} section={section} sectionContent={section==='notes'?<Notes key={data.member.id} ownerId={data.member.id} inline/>:ticketContent} onRefresh={() => setRetry((count) => count + 1)} /></>;
+  return <>{refreshError&&<p role="alert">Bilgiler yenilenemedi. <button type="button" onClick={()=>setRetry(n=>n+1)}>Tekrar dene</button></p>}{refreshing&&<p role="status" className="small muted">Bilgiler güncelleniyor…</p>}<Dashboard data={data} navigation={navigation} section={section} sectionContent={section==='notes'?<Notes key={data.member.id} ownerId={data.member.id} inline/>:ticketContent} historyContent={<PersonalHistory key={data.member.id} memberId={data.member.id}/>} onRefresh={() => setRetry((count) => count + 1)} /></>;
 }

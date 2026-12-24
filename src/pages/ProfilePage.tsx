@@ -1,3 +1,4 @@
+import {personalEventLabel,type PersonalEvent} from '../lib/personalEventHistory';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useUserProfile } from '../context/UserProfileContext';
@@ -26,7 +27,7 @@ type ProfilePageData = {
   };
   org_department_members?: { id: string; department?: { id: string; name: string } }[];
   areas?: {id:string;name:string}[];
-  events?: {id:string;name:string}[];
+  events?: PersonalEvent[];
   tasks?: MemberTask[];
   contributedTasks?: MemberTask[];
   partnerships?: {id:string;name:string}[];
@@ -135,7 +136,7 @@ export default function ProfilePage() {
   const upcoming=assignedActive.filter(t=>['urgent','soon'].includes(taskTiming(t,now).kind)).length;
   const angle=completed+activeCount?completed/(completed+activeCount)*360:0;
   const activeTasks=[...new Map([...assignedActive,...(data.contributedTasks??[]).filter(isActive)].map(t=>[t.id,t])).values()];
-  const groups=[{label:'Bölümler',rows:(data.org_department_members??[]).map(d=>({id:d.id,name:d.department?.name??'—'}))},{label:'Alanlar',rows:data.areas??[],state:summarySections.membership},{label:'Etkinliklerim',rows:data.events??[],state:summarySections.membership},{label:'Çalışmalar',rows:data.partnerships??[],state:summarySections.works},{label:'Fikirlerim',state:summarySections.ideas,rows:(data.ideas??[]).map(i=>({id:i.id,name:i.subject+' · '+(ideaTitles[i.kind as IdeaKind]??i.kind)+' · '+(statuses[i.status as keyof typeof statuses]??i.status)}))}];
+  const groups=[{label:'Bölümler',rows:(data.org_department_members??[]).map(d=>({id:d.id,name:d.department?.name??'—'}))},{label:'Alanlar',rows:data.areas??[],state:summarySections.membership},{label:'Etkinliklerim',rows:(data.events??[]).map(e=>({id:e.id,name:personalEventLabel(e)})),state:summarySections.membership},{label:'Çalışmalar',rows:data.partnerships??[],state:summarySections.works},{label:'Fikirlerim',state:summarySections.ideas,rows:(data.ideas??[]).map(i=>({id:i.id,name:i.subject+' · '+(ideaTitles[i.kind as IdeaKind]??i.kind)+' · '+(statuses[i.status as keyof typeof statuses]??i.status)}))}];
   const counts=[{label:'Tamamlanan görevler',n:completed,color:'#22c55e'},{label:'Aktif görevler',n:activeCount,color:'#60a5fa'},{label:'Gecikmiş görevler',n:overdue,color:'#ef4444'},{label:'Yaklaşan görevler',n:upcoming,color:'#f97316'}];
   return <div className="mx-auto max-w-6xl px-4 py-8 text-[var(--text-primary)]">
     <section className="grid gap-6 rounded-3xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 md:grid-cols-2">
